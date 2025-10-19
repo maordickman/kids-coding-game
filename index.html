@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק התכנות שלי - למד לתכנת!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            margin-bottom: 15px;
+        }
+
+        .level-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s;
+            min-width: 100px;
+        }
+
+        .level-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .level-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .level-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .canvas-container {
+            background: #f0f4f8;
+            border: 4px solid #667eea;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .control-panel {
+            display: grid;
+            gap: 20px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px dashed #667eea;
+        }
+
+        .instructions h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .commands-list {
+            min-height: 80px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .empty-message {
+            color: #999;
+            text-align: center;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .command-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            position: relative;
+        }
+
+        .command-text {
+            flex: 1;
+        }
+
+        .command-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .command-number {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .btn-delete-cmd {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-delete-cmd:hover {
+            background: rgba(255, 0, 0, 0.8);
+            border-color: white;
+            transform: scale(1.1);
+        }
+
+        .btn-edit-cmd {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-edit-cmd:hover {
+            background: rgba(255, 200, 0, 0.9);
+            border-color: white;
+            transform: scale(1.1);
+        }
+
+        .btn-insert-cmd {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-insert-cmd:hover {
+            background: rgba(0, 255, 0, 0.6);
+            border-color: white;
+            transform: scale(1.1);
+        }
+
+        .insert-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            min-width: 250px;
+        }
+
+        .insert-menu h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .insert-menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .insert-menu-btn {
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            text-align: center;
+            background: white;
+            color: #667eea;
+        }
+
+        .insert-menu-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .insert-menu-close {
+            margin-top: 8px;
+            padding: 8px;
+            background: #fa709a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .insert-menu-close:hover {
+            background: #f5576c;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-turn-right {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #2d3436;
+        }
+
+        .btn-turn-left {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: white;
+        }
+
+        .btn-run {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-turn {
+            display: none;
+        }
+
+        .btn-loop {
+            display: none;
+            background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+            color: #2d3436;
+        }
+
+        .btn-if {
+            display: none;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #2d3436;
+        }
+
+        .if-item {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #2d3436;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border: 3px solid #fdcb6e;
+        }
+
+        .if-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .if-condition {
+            background: #2d3436;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .if-commands {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px dashed #fdcb6e;
+        }
+
+        .if-command {
+            background: white;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95em;
+        }
+
+        .if-command:last-child {
+            margin-bottom: 0;
+        }
+
+        .if-menu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 4px solid #fdcb6e;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            min-width: 350px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .if-menu h3 {
+            color: #fdcb6e;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .if-color-selector {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .if-color-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .color-btn {
+            display: inline-block;
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            margin: 5px;
+            cursor: pointer;
+            border: 4px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.selected {
+            border-color: #2d3436;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-btn.blue {
+            background: #3498db;
+        }
+
+        .color-btn.red {
+            background: #e74c3c;
+        }
+
+        .loop-item {
+            background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+            color: #2d3436;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border: 3px solid #5a9fd4;
+        }
+
+        .loop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .loop-count {
+            background: #2d3436;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .loop-commands {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px dashed #5a9fd4;
+        }
+
+        .loop-command {
+            background: white;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95em;
+        }
+
+        .loop-command:last-child {
+            margin-bottom: 0;
+        }
+
+        .loop-menu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 4px solid #74ebd5;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            min-width: 350px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .loop-menu h3 {
+            color: #5a9fd4;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .loop-count-selector {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .loop-count-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .loop-count-input {
+            width: 80px;
+            padding: 10px;
+            font-size: 1.2em;
+            text-align: center;
+            border: 3px solid #74ebd5;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .loop-commands-selector {
+            margin-bottom: 15px;
+        }
+
+        .loop-commands-selector h4 {
+            margin-bottom: 10px;
+            color: #2d3436;
+        }
+
+        .loop-command-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .loop-add-cmd-btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 2px solid #74ebd5;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .loop-add-cmd-btn:hover {
+            background: #74ebd5;
+            color: white;
+        }
+
+        .loop-menu-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .loop-menu-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+
+        .loop-menu-btn.create {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .loop-menu-btn.create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        .loop-menu-btn.cancel {
+            background: #fa709a;
+            color: white;
+        }
+
+        .loop-menu-btn.cancel:hover {
+            background: #f5576c;
+        }
+
+        .status-area {
+            min-height: 60px;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-message.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .status-message.info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .status-message.warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .info-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .info-box ol {
+            margin-right: 25px;
+        }
+
+        .info-box li {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 משחק התכנות שלי 🚗</h1>
+            <p class="subtitle" id="levelTitle">שלב 1: נסיעה ישרה</p>
+            <div class="level-selector">
+                <button class="level-btn active" id="levelBtn1" onclick="jumpToLevel(1)">
+                    שלב 1<br>🚗 נסיעה
+                </button>
+                <button class="level-btn" id="levelBtn2" onclick="jumpToLevel(2)">
+                    שלב 2<br>↱ פניות
+                </button>
+                <button class="level-btn" id="levelBtn3" onclick="jumpToLevel(3)">
+                    שלב 3<br>🔁 לולאות
+                </button>
+                <button class="level-btn" id="levelBtn4" onclick="jumpToLevel(4)">
+                    שלב 4<br>🎨 תנאים
+                </button>
+            </div>
+        </header>
+
+        <div class="game-area">
+            <!-- Game Canvas -->
+            <div class="canvas-container">
+                <canvas id="gameCanvas" width="800" height="400"></canvas>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <div class="instructions">
+                    <h2>📝 הפקודות שלך</h2>
+                    <div id="commandsList" class="commands-list">
+                        <p class="empty-message">עדיין לא הוספת פקודות. התחל להוסיף!</p>
+                    </div>
+                </div>
+
+                <div class="buttons-container">
+                    <button class="btn btn-add" id="btnMove">
+                        ➕ הוסף פקודת "נסע"
+                    </button>
+                    <button class="btn btn-turn btn-turn-right" id="btnTurnRight">
+                        ↱ פנה ימינה
+                    </button>
+                    <button class="btn btn-turn btn-turn-left" id="btnTurnLeft">
+                        ↰ פנה שמאלה
+                    </button>
+                    <button class="btn btn-loop" id="btnLoop">
+                        🔁 הוסף לולאה
+                    </button>
+                    <button class="btn btn-if" id="btnIf">
+                        🎨 הוסף תנאי
+                    </button>
+                    <button class="btn btn-run" id="btnRun">
+                        ▶️ הרץ תוכנית!
+                    </button>
+                    <button class="btn btn-clear" id="btnClear">
+                        🗑️ נקה הכל
+                    </button>
+                    <button class="btn btn-reset" id="btnReset">
+                        🔄 התחל מחדש
+                    </button>
+                </div>
+
+                <div class="status-area">
+                    <div id="statusMessage" class="status-message"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overlay" id="overlay"></div>
+        <div class="insert-menu" id="insertMenu" style="display: none;">
+            <h3>הוסף פקודה</h3>
+            <div class="insert-menu-buttons">
+                <button class="insert-menu-btn" onclick="insertCommand('move')">🚗 נסע קדימה</button>
+                <button class="insert-menu-btn" onclick="insertCommand('turn-right')" id="insertTurnRight" style="display: none;">↱ פנה ימינה</button>
+                <button class="insert-menu-btn" onclick="insertCommand('turn-left')" id="insertTurnLeft" style="display: none;">↰ פנה שמאלה</button>
+            </div>
+            <button class="insert-menu-close" onclick="closeInsertMenu()">ביטול</button>
+        </div>
+
+        <div class="if-menu" id="ifMenu" style="display: none;">
+            <h3>🎨 צור תנאי</h3>
+            
+            <div class="if-color-selector">
+                <label>כאשר על צבע:</label>
+                <div>
+                    <div class="color-btn blue" id="colorBlue" onclick="selectColor('blue')"></div>
+                    <div class="color-btn red" id="colorRed" onclick="selectColor('red')"></div>
+                </div>
+            </div>
+
+            <div class="loop-commands-selector">
+                <h4>הוסף פקודות לתנאי:</h4>
+                <div class="loop-command-list" id="ifCommandList">
+                    <p style="text-align: center; color: #999; font-style: italic; padding: 20px;">
+                        עדיין לא הוספת פקודות לתנאי
+                    </p>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="loop-add-cmd-btn" onclick="addToIf('move')">🚗 נסע קדימה</button>
+                    <button class="loop-add-cmd-btn" onclick="addToIf('turn-right')">↱ פנה ימינה</button>
+                    <button class="loop-add-cmd-btn" onclick="addToIf('turn-left')">↰ פנה שמאלה</button>
+                </div>
+            </div>
+
+            <div class="loop-menu-actions">
+                <button class="loop-menu-btn create" onclick="createIf()">✅ צור תנאי</button>
+                <button class="loop-menu-btn cancel" onclick="closeIfMenu()">❌ ביטול</button>
+            </div>
+        </div>
+
+        <div class="loop-menu" id="loopMenu" style="display: none;">
+            <h3>🔁 צור לולאה</h3>
+            
+            <div class="loop-count-selector">
+                <label>כמה פעמים לחזור?</label>
+                <input type="number" id="loopCountInput" class="loop-count-input" min="2" max="10" value="3">
+            </div>
+
+            <div class="loop-commands-selector">
+                <h4>הוסף פקודות ללולאה:</h4>
+                <div class="loop-command-list" id="loopCommandList">
+                    <p style="text-align: center; color: #999; font-style: italic; padding: 20px;">
+                        עדיין לא הוספת פקודות ללולאה
+                    </p>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="loop-add-cmd-btn" onclick="addToLoop('move')">🚗 נסע קדימה</button>
+                    <button class="loop-add-cmd-btn" onclick="addToLoop('turn-right')">↱ פנה ימינה</button>
+                    <button class="loop-add-cmd-btn" onclick="addToLoop('turn-left')">↰ פנה שמאלה</button>
+                    <button class="loop-add-cmd-btn" id="loopAddIfBtn" onclick="addToLoop('if')" style="background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%); color: #2d3436; display: none;">🎨 הוסף תנאי</button>
+                </div>
+            </div>
+
+            <div class="loop-menu-actions">
+                <button class="loop-menu-btn create" onclick="createLoop()">✅ צור לולאה</button>
+                <button class="loop-menu-btn cancel" onclick="closeLoopMenu()">❌ ביטול</button>
+            </div>
+        </div>
+
+        <!-- Loop If Sub-Menu -->
+        <div class="if-menu" id="loopIfMenu" style="display: none;">
+            <h3>🎨 צור תנאי בלולאה</h3>
+            
+            <div class="if-color-selector">
+                <label>כאשר על צבע:</label>
+                <div>
+                    <div class="color-btn blue" id="loopColorBlue" onclick="selectLoopIfColor('blue')"></div>
+                    <div class="color-btn red" id="loopColorRed" onclick="selectLoopIfColor('red')"></div>
+                </div>
+            </div>
+
+            <div class="loop-commands-selector">
+                <h4>הוסף פקודות לתנאי:</h4>
+                <div class="loop-command-list" id="loopIfCommandList">
+                    <p style="text-align: center; color: #999; font-style: italic; padding: 20px;">
+                        עדיין לא הוספת פקודות לתנאי
+                    </p>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="loop-add-cmd-btn" onclick="addToLoopIf('move')">🚗 נסע קדימה</button>
+                    <button class="loop-add-cmd-btn" onclick="addToLoopIf('turn-right')">↱ פנה ימינה</button>
+                    <button class="loop-add-cmd-btn" onclick="addToLoopIf('turn-left')">↰ פנה שמאלה</button>
+                </div>
+            </div>
+
+            <div class="loop-menu-actions">
+                <button class="loop-menu-btn create" onclick="createLoopIf()">✅ צור תנאי</button>
+                <button class="loop-menu-btn cancel" onclick="closeLoopIfMenu()">❌ ביטול</button>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>💡 איך לשחק?</h3>
+            <ol>
+                <li><strong>שלב 1:</strong> לחץ על "הוסף פקודת נסע" 4 פעמים להגיע לדגל 🏁</li>
+                <li><strong>שלב 2:</strong> השתמש גם בפקודות הפנייה! נסע, פנה, ונסע עוד ✨</li>
+                <li><strong>שלב 3:</strong> השתמש בלולאות! במקום לכתוב אותה פקודה הרבה פעמים - צור לולאה! 🔁</li>
+                <li><strong>שלב 4:</strong> השתמש בתנאים! בדוק צבעים בדרך ובצע פקודות רק כשאתה על הצבע הנכון! 🎨</li>
+                <li>לחץ על "הרץ תוכנית" כדי לראות את המכונית נוסעת!</li>
+                <li>אם טעית - לחץ על "נקה הכל" ונסה שוב 💪</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let commands = [];
+        let isRunning = false;
+        let carPosition = { x: 50, y: 200 };
+        let carDirection = 0;
+        const MOVE_DISTANCE = 80;
+        let currentLevel = 1;
+
+        // Level configurations
+        const LEVELS = {
+            1: {
+                name: 'שלב 1: נסיעה ישרה',
+                startPos: { x: 50, y: 200 },
+                startDir: 0,
+                targetPos: { x: 370, y: 200 },
+                allowTurns: false,
+                allowLoops: false,
+                allowIf: false,
+                roads: [
+                    { x: 0, y: 150, width: 800, height: 100 }
+                ],
+                coloredSquares: []
+            },
+            2: {
+                name: 'שלב 2: עם פניות!',
+                startPos: { x: 50, y: 200 },
+                startDir: 0,
+                targetPos: { x: 620, y: 360 },
+                allowTurns: true,
+                allowLoops: false,
+                allowIf: false,
+                roads: [
+                    { x: 0, y: 150, width: 320, height: 100 },
+                    { x: 240, y: 150, width: 100, height: 180 },
+                    { x: 240, y: 310, width: 500, height: 100 }
+                ],
+                coloredSquares: []
+            },
+            3: {
+                name: 'שלב 3: עם לולאות!',
+                startPos: { x: 50, y: 200 },
+                startDir: 0,
+                targetPos: { x: 620, y: 50 },
+                allowTurns: true,
+                allowLoops: true,
+                allowIf: false,
+                roads: [
+                    { x: 0, y: 150, width: 420, height: 100 },
+                    { x: 340, y: 0, width: 100, height: 250 },
+                    { x: 340, y: 0, width: 400, height: 100 }
+                ],
+                coloredSquares: []
+            },
+            4: {
+                name: 'שלב 4: עם תנאים!',
+                startPos: { x: 50, y: 200 },
+                startDir: 0,
+                targetPos: { x: 620, y: 50 },
+                allowTurns: true,
+                allowLoops: true,
+                allowIf: true,
+                roads: [
+                    { x: 0, y: 150, width: 420, height: 100 },
+                    { x: 340, y: 0, width: 100, height: 250 },
+                    { x: 340, y: 0, width: 400, height: 100 }
+                ],
+                coloredSquares: [
+                    { x: 390, y: 200, size: 60, color: 'blue', name: 'כחול' },
+                    { x: 390, y: 50, size: 60, color: 'red', name: 'אדום' }
+                ]
+            }
+        };
+
+        // Canvas
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Draw Game
+        function drawGame() {
+            const level = LEVELS[currentLevel];
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grass
+            ctx.fillStyle = '#7cb342';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (currentLevel === 1) {
+                // Straight road
+                ctx.fillStyle = '#555';
+                ctx.fillRect(0, 150, canvas.width, 100);
+                
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([20, 15]);
+                ctx.beginPath();
+                ctx.moveTo(0, 200);
+                ctx.lineTo(canvas.width, 200);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (currentLevel === 2) {
+                // Level 2: Right -> Down -> Right
+                ctx.fillStyle = '#555';
+                
+                // Horizontal road 1
+                ctx.fillRect(0, 150, 320, 100);
+                
+                // Vertical road
+                ctx.fillRect(240, 150, 100, 180);
+                
+                // Horizontal road 2 (bottom)
+                ctx.fillRect(240, 310, 500, 100);
+                
+                // Draw road lines
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([20, 15]);
+                
+                // Horizontal line 1
+                ctx.beginPath();
+                ctx.moveTo(0, 200);
+                ctx.lineTo(320, 200);
+                ctx.stroke();
+                
+                // Vertical line
+                ctx.beginPath();
+                ctx.moveTo(290, 150);
+                ctx.lineTo(290, 330);
+                ctx.stroke();
+                
+                // Horizontal line 2
+                ctx.beginPath();
+                ctx.moveTo(240, 360);
+                ctx.lineTo(740, 360);
+                ctx.stroke();
+                
+                ctx.setLineDash([]);
+            } else if (currentLevel === 3 || currentLevel === 4) {
+                // Level 3: Right -> Up -> Right (מסלול עם פניה למעלה)
+                ctx.fillStyle = '#555';
+                
+                // Horizontal road (bottom)
+                ctx.fillRect(0, 150, 420, 100);
+                
+                // Vertical road (going up)
+                ctx.fillRect(340, 0, 100, 250);
+                
+                // Horizontal road (top)
+                ctx.fillRect(340, 0, 400, 100);
+                
+                // Draw road lines
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([20, 15]);
+                
+                // Horizontal line (bottom)
+                ctx.beginPath();
+                ctx.moveTo(0, 200);
+                ctx.lineTo(420, 200);
+                ctx.stroke();
+                
+                // Vertical line
+                ctx.beginPath();
+                ctx.moveTo(390, 0);
+                ctx.lineTo(390, 250);
+                ctx.stroke();
+                
+                // Horizontal line (top)
+                ctx.beginPath();
+                ctx.moveTo(340, 50);
+                ctx.lineTo(740, 50);
+                ctx.stroke();
+                
+                ctx.setLineDash([]);
+            }
+
+            // Draw colored squares
+            if (level.coloredSquares && level.coloredSquares.length > 0) {
+                for (let square of level.coloredSquares) {
+                    ctx.fillStyle = square.color;
+                    ctx.fillRect(square.x - square.size/2, square.y - square.size/2, square.size, square.size);
+                    
+                    // Draw border
+                    ctx.strokeStyle = '#2d3436';
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(square.x - square.size/2, square.y - square.size/2, square.size, square.size);
+                }
+            }
+
+            // Draw flag
+            drawFlag(level.targetPos.x, level.targetPos.y - 30);
+
+            // Draw car
+            drawCar(carPosition.x, carPosition.y, carDirection);
+
+            // Level info
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'right';
+            ctx.fillText(`רמה: ${currentLevel}`, canvas.width - 20, 30);
+        }
+
+        // Draw Car
+        function drawCar(x, y, direction) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate((direction * Math.PI) / 180);
+            
+            ctx.fillStyle = '#e53935';
+            ctx.fillRect(-30, -15, 60, 30);
+            
+            ctx.fillStyle = '#c62828';
+            ctx.fillRect(-20, -30, 40, 20);
+            
+            ctx.fillStyle = '#bbdefb';
+            ctx.fillRect(-15, -27, 15, 12);
+            ctx.fillRect(2, -27, 15, 12);
+            
+            ctx.fillStyle = '#212121';
+            ctx.beginPath();
+            ctx.arc(-15, 15, 8, 0, Math.PI * 2);
+            ctx.arc(15, 15, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#757575';
+            ctx.beginPath();
+            ctx.arc(-15, 15, 4, 0, Math.PI * 2);
+            ctx.arc(15, 15, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffeb3b';
+            ctx.fillRect(28, -10, 4, 8);
+            ctx.fillRect(28, 2, 4, 8);
+            
+            ctx.restore();
+        }
+
+        // Draw Flag
+        function drawFlag(x, y) {
+            ctx.strokeStyle = '#424242';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + 80);
+            ctx.stroke();
+
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 3; j++) {
+                    ctx.fillStyle = (i + j) % 2 === 0 ? '#000' : '#fff';
+                    ctx.fillRect(x + j * 10, y + i * 8, 10, 8);
+                }
+            }
+
+            ctx.fillStyle = '#d32f2f';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('🏁 יעד', x, y - 5);
+        }
+
+        // Global for insert position
+        let insertPosition = -1;
+        let loopCommands = [];
+        let editingLoopIndex = -1;
+        let ifCommands = [];
+        let selectedColor = 'blue';
+        let loopIfCommands = [];
+        let loopSelectedColor = 'blue';
+
+        // Update Level Info
+        function updateLevelInfo() {
+            const level = LEVELS[currentLevel];
+            const subtitle = document.getElementById('levelTitle');
+            if (subtitle) {
+                subtitle.textContent = level.name;
+            }
+            
+            // Update level buttons
+            for (let i = 1; i <= Object.keys(LEVELS).length; i++) {
+                const btn = document.getElementById(`levelBtn${i}`);
+                if (btn) {
+                    if (i === currentLevel) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            }
+        }
+
+        // Jump to Level
+        function jumpToLevel(levelNum) {
+            if (isRunning) {
+                showStatus('המתן! התוכנית רצה כרגע...', 'warning');
+                return;
+            }
+            
+            if (levelNum < 1 || levelNum > Object.keys(LEVELS).length) {
+                return;
+            }
+            
+            currentLevel = levelNum;
+            commands = [];
+            const level = LEVELS[currentLevel];
+            carPosition = { ...level.startPos };
+            carDirection = level.startDir;
+            
+            // Update UI
+            document.querySelectorAll('.btn-turn').forEach(btn => {
+                btn.style.display = level.allowTurns ? 'block' : 'none';
+            });
+            document.getElementById('btnLoop').style.display = level.allowLoops ? 'block' : 'none';
+            document.getElementById('btnIf').style.display = level.allowIf ? 'block' : 'none';
+            
+            updateCommandsList();
+            updateLevelInfo();
+            drawGame();
+            showStatus(`עברת לשלב ${currentLevel}! 🎮`, 'info');
+        }
+
+        // Get color under car
+        function getColorUnderCar() {
+            const level = LEVELS[currentLevel];
+            if (!level.coloredSquares) return null;
+            
+            for (let square of level.coloredSquares) {
+                const dist = Math.sqrt(
+                    Math.pow(carPosition.x - square.x, 2) + 
+                    Math.pow(carPosition.y - square.y, 2)
+                );
+                if (dist < square.size / 2) {
+                    return square.color;
+                }
+            }
+            return null;
+        }
+
+        // Update Commands List
+        function updateCommandsList() {
+            const commandsList = document.getElementById('commandsList');
+            
+            if (commands.length === 0) {
+                commandsList.innerHTML = '<p class="empty-message">עדיין לא הוספת פקודות. התחל להוסיף!</p>';
+                return;
+            }
+
+            commandsList.innerHTML = commands.map((cmd, index) => {
+                if (cmd.type === 'if') {
+                    // Render if statement
+                    const ifInnerHTML = cmd.commands.map((innerCmd, innerIndex) => {
+                        let icon = '🚗';
+                        let text = 'נסע קדימה';
+                        
+                        if (innerCmd.type === 'turn') {
+                            icon = innerCmd.direction === 'left' ? '↰' : '↱';
+                            text = innerCmd.direction === 'left' ? 'פנה שמאלה' : 'פנה ימינה';
+                        }
+                        
+                        return `
+                            <div class="if-command">
+                                <span>${icon} ${text}</span>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    const colorName = cmd.color === 'blue' ? 'כחול' : 'אדום';
+                    const colorHex = cmd.color === 'blue' ? '#3498db' : '#e74c3c';
+                    
+                    return `
+                        <div class="if-item">
+                            <div class="if-header">
+                                <span>🎨 כאשר על צבע</span>
+                                <div class="command-actions">
+                                    <span class="if-condition" style="background: ${colorHex}">${colorName}</span>
+                                    <button class="btn-delete-cmd" onclick="deleteCommand(${index})" title="מחק תנאי">×</button>
+                                </div>
+                            </div>
+                            <div class="if-commands">
+                                ${ifInnerHTML}
+                            </div>
+                        </div>
+                    `;
+                } else if (cmd.type === 'loop') {
+                    // Render loop
+                    const loopInnerHTML = cmd.commands.map((innerCmd, innerIndex) => {
+                        if (innerCmd.type === 'if') {
+                            // Render if statement inside loop
+                            const nestedIfHTML = innerCmd.commands.map(nestedCmd => {
+                                let icon = '🚗';
+                                let text = 'נסע קדימה';
+                                
+                                if (nestedCmd.type === 'turn') {
+                                    icon = nestedCmd.direction === 'left' ? '↰' : '↱';
+                                    text = nestedCmd.direction === 'left' ? 'פנה שמאלה' : 'פנה ימינה';
+                                }
+                                
+                                return `<div style="padding: 2px 0; font-size: 0.85em;">${icon} ${text}</div>`;
+                            }).join('');
+                            
+                            const colorName = innerCmd.color === 'blue' ? 'כחול' : 'אדום';
+                            const colorHex = innerCmd.color === 'blue' ? '#3498db' : '#e74c3c';
+                            
+                            return `
+                                <div style="background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%); padding: 8px; margin-bottom: 5px; border-radius: 6px; border: 2px solid #fdcb6e;">
+                                    <div style="font-weight: bold; margin-bottom: 3px; font-size: 0.9em;">
+                                        🎨 כאשר על <span style="background: ${colorHex}; color: white; padding: 1px 6px; border-radius: 8px; font-size: 0.85em;">${colorName}</span>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.6); padding: 5px; border-radius: 4px;">
+                                        ${nestedIfHTML}
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            // Regular command
+                            let icon = '🚗';
+                            let text = 'נסע קדימה';
+                            
+                            if (innerCmd.type === 'turn') {
+                                icon = innerCmd.direction === 'left' ? '↰' : '↱';
+                                text = innerCmd.direction === 'left' ? 'פנה שמאלה' : 'פנה ימינה';
+                            }
+                            
+                            return `
+                                <div class="loop-command">
+                                    <span>${icon} ${text}</span>
+                                </div>
+                            `;
+                        }
+                    }).join('');
+                    
+                    return `
+                        <div class="loop-item">
+                            <div class="loop-header">
+                                <span>🔁 לולאה</span>
+                                <div class="command-actions">
+                                    <span class="loop-count">חזור ${cmd.count} פעמים</span>
+                                    <button class="btn-edit-cmd" onclick="editLoop(${index})" title="ערוך לולאה">✏️</button>
+                                    <button class="btn-delete-cmd" onclick="deleteCommand(${index})" title="מחק לולאה">×</button>
+                                </div>
+                            </div>
+                            <div class="loop-commands">
+                                ${loopInnerHTML}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Regular command
+                    let icon = '🚗';
+                    let text = 'נסע קדימה';
+                    
+                    if (cmd.type === 'turn') {
+                        icon = cmd.direction === 'left' ? '↰' : '↱';
+                        text = cmd.direction === 'left' ? 'פנה שמאלה' : 'פנה ימינה';
+                    }
+                    
+                    return `
+                        <div class="command-item">
+                            <span class="command-text">${icon} ${text}</span>
+                            <div class="command-actions">
+                                <span class="command-number">פקודה ${index + 1}</span>
+                                <button class="btn-insert-cmd" onclick="openInsertMenu(${index})" title="הוסף פקודה אחרי">+</button>
+                                <button class="btn-delete-cmd" onclick="deleteCommand(${index})" title="מחק פקודה">×</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        // Delete Command
+        function deleteCommand(index) {
+            if (isRunning) return;
+            commands.splice(index, 1);
+            updateCommandsList();
+            showStatus('פקודה נמחקה! 🗑️', 'info');
+        }
+
+        // Open Insert Menu
+        function openInsertMenu(afterIndex) {
+            if (isRunning) return;
+            
+            insertPosition = afterIndex + 1;
+            const insertMenu = document.getElementById('insertMenu');
+            const overlay = document.getElementById('overlay');
+            
+            // Show/hide turn buttons based on level
+            const level = LEVELS[currentLevel];
+            document.getElementById('insertTurnRight').style.display = level.allowTurns ? 'block' : 'none';
+            document.getElementById('insertTurnLeft').style.display = level.allowTurns ? 'block' : 'none';
+            
+            insertMenu.style.display = 'block';
+            overlay.classList.add('active');
+        }
+
+        // Close Insert Menu
+        function closeInsertMenu() {
+            document.getElementById('insertMenu').style.display = 'none';
+            document.getElementById('overlay').classList.remove('active');
+            insertPosition = -1;
+        }
+
+        // Insert Command
+        function insertCommand(cmdType) {
+            if (isRunning) return;
+            
+            let newCommand;
+            if (cmdType === 'move') {
+                newCommand = { type: 'move', distance: MOVE_DISTANCE };
+            } else if (cmdType === 'turn-right') {
+                newCommand = { type: 'turn', direction: 'right' };
+            } else if (cmdType === 'turn-left') {
+                newCommand = { type: 'turn', direction: 'left' };
+            }
+            
+            commands.splice(insertPosition, 0, newCommand);
+            updateCommandsList();
+            closeInsertMenu();
+            showStatus('פקודה נוספה! ✅', 'info');
+        }
+
+        // Loop Menu Functions
+        function openLoopMenu() {
+            if (isRunning) return;
+            editingLoopIndex = -1;
+            loopCommands = [];
+            document.getElementById('loopCountInput').value = 3;
+            document.querySelector('#loopMenu h3').textContent = '🔁 צור לולאה';
+            document.querySelector('.loop-menu-btn.create').textContent = '✅ צור לולאה';
+            
+            // Show/hide if button based on level
+            const level = LEVELS[currentLevel];
+            document.getElementById('loopAddIfBtn').style.display = level.allowIf ? 'inline-block' : 'none';
+            
+            updateLoopCommandList();
+            document.getElementById('loopMenu').style.display = 'block';
+            document.getElementById('overlay').classList.add('active');
+        }
+
+        function closeLoopMenu() {
+            document.getElementById('loopMenu').style.display = 'none';
+            document.getElementById('overlay').classList.remove('active');
+            loopCommands = [];
+            editingLoopIndex = -1;
+        }
+
+        // If Menu Functions
+        function openIfMenu() {
+            if (isRunning) return;
+            ifCommands = [];
+            selectedColor = 'blue';
+            document.getElementById('colorBlue').classList.add('selected');
+            document.getElementById('colorRed').classList.remove('selected');
+            updateIfCommandList();
+            document.getElementById('ifMenu').style.display = 'block';
+            document.getElementById('overlay').classList.add('active');
+        }
+
+        function closeIfMenu() {
+            document.getElementById('ifMenu').style.display = 'none';
+            document.getElementById('overlay').classList.remove('active');
+            ifCommands = [];
+            selectedColor = 'blue';
+        }
+
+        function selectColor(color) {
+            selectedColor = color;
+            document.getElementById('colorBlue').classList.remove('selected');
+            document.getElementById('colorRed').classList.remove('selected');
+            document.getElementById('color' + color.charAt(0).toUpperCase() + color.slice(1)).classList.add('selected');
+        }
+
+        function addToIf(cmdType) {
+            let newCommand;
+            if (cmdType === 'move') {
+                newCommand = { type: 'move', distance: MOVE_DISTANCE };
+            } else if (cmdType === 'turn-right') {
+                newCommand = { type: 'turn', direction: 'right' };
+            } else if (cmdType === 'turn-left') {
+                newCommand = { type: 'turn', direction: 'left' };
+            }
+            ifCommands.push(newCommand);
+            updateIfCommandList();
+        }
+
+        function updateIfCommandList() {
+            const listDiv = document.getElementById('ifCommandList');
+            
+            if (ifCommands.length === 0) {
+                listDiv.innerHTML = '<p style="text-align: center; color: #999; font-style: italic; padding: 20px;">עדיין לא הוספת פקודות לתנאי</p>';
+                return;
+            }
+
+            listDiv.innerHTML = ifCommands.map((cmd, index) => {
+                let icon = '🚗';
+                let text = 'נסע קדימה';
+                
+                if (cmd.type === 'turn') {
+                    icon = cmd.direction === 'left' ? '↰' : '↱';
+                    text = cmd.direction === 'left' ? 'פנה שמאלה' : 'פנה ימינה';
+                }
+                
+                return `
+                    <div style="background: white; padding: 10px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                        <span>${icon} ${text}</span>
+                        <button onclick="removeFromIf(${index})" style="background: #fa709a; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold;">×</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeFromIf(index) {
+            ifCommands.splice(index, 1);
+            updateIfCommandList();
+        }
+
+        function createIf() {
+            if (ifCommands.length === 0) {
+                alert('הוסף לפחות פקודה אחת לתנאי!');
+                return;
+            }
+
+            commands.push({
+                type: 'if',
+                color: selectedColor,
+                commands: [...ifCommands]
+            });
+
+            updateCommandsList();
+            closeIfMenu();
+            const colorName = selectedColor === 'blue' ? 'כחול' : 'אדום';
+            showStatus(`תנאי נוצר! יופעל על צבע ${colorName} 🎨`, 'success');
+        }
+
+        // Loop If Menu Functions
+        function openLoopIfMenu() {
+            loopIfCommands = [];
+            loopSelectedColor = 'blue';
+            document.getElementById('loopColorBlue').classList.add('selected');
+            document.getElementById('loopColorRed').classList.remove('selected');
+            updateLoopIfCommandList();
+            document.getElementById('loopIfMenu').style.display = 'block';
+            // Keep overlay active from loop menu
+        }
+
+        function closeLoopIfMenu() {
+            document.getElementById('loopIfMenu').style.display = 'none';
+            loopIfCommands = [];
+            loopSelectedColor = 'blue';
+        }
+
+        function selectLoopIfColor(color) {
+            loopSelectedColor = color;
+            document.getElementById('loopColorBlue').classList.remove('selected');
+            document.getElementById('loopColorRed').classList.remove('selected');
+            document.getElementById('loopColor' + color.charAt(0).toUpperCase() + color.slice(1)).classList.add('selected');
+        }
+
+        function addToLoopIf(cmdType) {
+            let newCommand;
+            if (cmdType === 'move') {
+                newCommand = { type: 'move', distance: MOVE_DISTANCE };
+            } else if (cmdType === 'turn-right') {
+                newCommand = { type: 'turn', direction: 'right' };
+            } else if (cmdType === 'turn-left') {
+                newCommand = { type: 'turn', direction: 'left' };
+            }
+            loopIfCommands.push(newCommand);
+            updateLoopIfCommandList();
+        }
+
+        function updateLoopIfCommandList() {
+            const listDiv = document.getElementById('loopIfCommandList');
+            
+            if (loopIfCommands.length === 0) {
+                listDiv.innerHTML = '<p style="text-align: center; color: #999; font-style: italic; padding: 20px;">עדיין לא הוספת פקודות לתנאי</p>';
+                return;
+            }
+
+            listDiv.innerHTML = loopIfCommands.map((cmd, index) => {
+                let icon = '🚗';
+                let text = 'נסע קדימה';
+                
+                if (cmd.type === 'turn') {
+                    icon = cmd.direction === 'left' ? '↰' : '↱';
+                    text = cmd.direction === 'left' ? 'פנה שמאלה' : 'פנה ימינה';
+                }
+                
+                return `
+                    <div style="background: white; padding: 10px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                        <span>${icon} ${text}</span>
+                        <button onclick="removeFromLoopIf(${index})" style="background: #fa709a; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold;">×</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeFromLoopIf(index) {
+            loopIfCommands.splice(index, 1);
+            updateLoopIfCommandList();
+        }
+
+        function createLoopIf() {
+            if (loopIfCommands.length === 0) {
+                alert('הוסף לפחות פקודה אחת לתנאי!');
+                return;
+            }
+
+            // Add if statement to loop commands
+            loopCommands.push({
+                type: 'if',
+                color: loopSelectedColor,
+                commands: [...loopIfCommands]
+            });
+
+            updateLoopCommandList();
+            closeLoopIfMenu();
+            const colorName = loopSelectedColor === 'blue' ? 'כחול' : 'אדום';
+            showStatus(`תנאי נוסף ללולאה! יופעל על צבע ${colorName} 🎨`, 'success');
+        }
+
+        // Edit Loop
+        function editLoop(index) {
+            if (isRunning) return;
+            
+            editingLoopIndex = index;
+            const loop = commands[index];
+            
+            // Load existing loop data
+            loopCommands = [...loop.commands];
+            document.getElementById('loopCountInput').value = loop.count;
+            
+            // Update UI
+            document.querySelector('#loopMenu h3').textContent = '✏️ ערוך לולאה';
+            document.querySelector('.loop-menu-btn.create').textContent = '💾 שמור שינויים';
+            
+            // Show/hide if button based on level
+            const level = LEVELS[currentLevel];
+            document.getElementById('loopAddIfBtn').style.display = level.allowIf ? 'inline-block' : 'none';
+            
+            updateLoopCommandList();
+            document.getElementById('loopMenu').style.display = 'block';
+            document.getElementById('overlay').classList.add('active');
+        }
+
+        function addToLoop(cmdType) {
+            if (cmdType === 'if') {
+                openLoopIfMenu();
+                return;
+            }
+            
+            let newCommand;
+            if (cmdType === 'move') {
+                newCommand = { type: 'move', distance: MOVE_DISTANCE };
+            } else if (cmdType === 'turn-right') {
+                newCommand = { type: 'turn', direction: 'right' };
+            } else if (cmdType === 'turn-left') {
+                newCommand = { type: 'turn', direction: 'left' };
+            }
+            loopCommands.push(newCommand);
+            updateLoopCommandList();
+        }
+
+        function updateLoopCommandList() {
+            const listDiv = document.getElementById('loopCommandList');
+            
+            if (loopCommands.length === 0) {
+                listDiv.innerHTML = '<p style="text-align: center; color: #999; font-style: italic; padding: 20px;">עדיין לא הוספת פקודות ללולאה</p>';
+                return;
+            }
+
+            listDiv.innerHTML = loopCommands.map((cmd, index) => {
+                if (cmd.type === 'if') {
+                    // Render if statement in loop
+                    const ifInnerHTML = cmd.commands.map(innerCmd => {
+                        let icon = '🚗';
+                        let text = 'נסע קדימה';
+                        
+                        if (innerCmd.type === 'turn') {
+                            icon = innerCmd.direction === 'left' ? '↰' : '↱';
+                            text = innerCmd.direction === 'left' ? 'פנה שמאלה' : 'פנה ימינה';
+                        }
+                        
+                        return `<div style="padding: 3px 0;">${icon} ${text}</div>`;
+                    }).join('');
+                    
+                    const colorName = cmd.color === 'blue' ? 'כחול' : 'אדום';
+                    const colorHex = cmd.color === 'blue' ? '#3498db' : '#e74c3c';
+                    
+                    return `
+                        <div style="background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%); padding: 10px; margin-bottom: 8px; border-radius: 6px; border: 2px solid #fdcb6e;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                <span style="font-weight: bold;">🎨 כאשר על <span style="background: ${colorHex}; color: white; padding: 2px 8px; border-radius: 10px;">${colorName}</span></span>
+                                <button onclick="removeFromLoop(${index})" style="background: #fa709a; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold;">×</button>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.7); padding: 8px; border-radius: 4px; font-size: 0.9em;">
+                                ${ifInnerHTML}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Regular command (move or turn)
+                    let icon = '🚗';
+                    let text = 'נסע קדימה';
+                    
+                    if (cmd.type === 'turn') {
+                        icon = cmd.direction === 'left' ? '↰' : '↱';
+                        text = cmd.direction === 'left' ? 'פנה שמאלה' : 'פנה ימינה';
+                    }
+                    
+                    return `
+                        <div style="background: white; padding: 10px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                            <span>${icon} ${text}</span>
+                            <button onclick="removeFromLoop(${index})" style="background: #fa709a; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold;">×</button>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        function removeFromLoop(index) {
+            loopCommands.splice(index, 1);
+            updateLoopCommandList();
+        }
+
+        function createLoop() {
+            if (loopCommands.length === 0) {
+                alert('הוסף לפחות פקודה אחת ללולאה!');
+                return;
+            }
+
+            const count = parseInt(document.getElementById('loopCountInput').value);
+            if (count < 2 || count > 10) {
+                alert('מספר החזרות חייב להיות בין 2 ל-10');
+                return;
+            }
+
+            if (editingLoopIndex >= 0) {
+                // Edit existing loop
+                commands[editingLoopIndex] = {
+                    type: 'loop',
+                    count: count,
+                    commands: [...loopCommands]
+                };
+                updateCommandsList();
+                closeLoopMenu();
+                showStatus(`לולאה עודכנה! תרוץ ${count} פעמים 🔁`, 'success');
+            } else {
+                // Create new loop
+                commands.push({
+                    type: 'loop',
+                    count: count,
+                    commands: [...loopCommands]
+                });
+                updateCommandsList();
+                closeLoopMenu();
+                showStatus(`לולאה נוצרה! תרוץ ${count} פעמים 🔁`, 'success');
+            }
+        }
+
+        // Check if car is on road
+        function isCarOnRoad() {
+            const level = LEVELS[currentLevel];
+            const carX = carPosition.x;
+            const carY = carPosition.y;
+            
+            // Check if car is on any road segment
+            for (let road of level.roads) {
+                if (carX >= road.x && carX <= road.x + road.width &&
+                    carY >= road.y && carY <= road.y + road.height) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Explosion animation
+        function explodeCar() {
+            return new Promise((resolve) => {
+                const explosionColors = ['#ff6b6b', '#ff8c42', '#ffd93d', '#ff6b6b', '#c92a2a'];
+                let frame = 0;
+                const maxFrames = 15;
+                
+                function animateExplosion() {
+                    if (frame >= maxFrames) {
+                        drawGame();
+                        resolve();
+                        return;
+                    }
+                    
+                    drawGame();
+                    
+                    // Draw explosion circles
+                    const explosionSize = frame * 8;
+                    const numCircles = 8;
+                    
+                    for (let i = 0; i < numCircles; i++) {
+                        const angle = (i / numCircles) * Math.PI * 2;
+                        const distance = explosionSize;
+                        const x = carPosition.x + Math.cos(angle) * distance;
+                        const y = carPosition.y + Math.sin(angle) * distance;
+                        
+                        ctx.fillStyle = explosionColors[Math.floor(Math.random() * explosionColors.length)];
+                        ctx.globalAlpha = 1 - (frame / maxFrames);
+                        ctx.beginPath();
+                        ctx.arc(x, y, 15 - frame, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    // Draw center explosion
+                    ctx.fillStyle = explosionColors[frame % explosionColors.length];
+                    ctx.beginPath();
+                    ctx.arc(carPosition.x, carPosition.y, explosionSize * 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.globalAlpha = 1;
+                    
+                    // Draw "BOOM" text
+                    if (frame < 10) {
+                        ctx.fillStyle = '#fff';
+                        ctx.strokeStyle = '#000';
+                        ctx.lineWidth = 3;
+                        ctx.font = 'bold 48px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.strokeText('💥 BOOM! 💥', carPosition.x, carPosition.y - 40);
+                        ctx.fillText('💥 BOOM! 💥', carPosition.x, carPosition.y - 40);
+                    }
+                    
+                    frame++;
+                    setTimeout(() => animateExplosion(), 80);
+                }
+                
+                animateExplosion();
+            });
+        }
+
+        // Celebration Animation
+        function celebrate() {
+            return new Promise((resolve) => {
+                const colors = ['#f093fb', '#f5576c', '#11998e', '#38ef7d', '#4facfe', '#00f2fe'];
+                let frame = 0;
+                const maxFrames = 30;
+                
+                function animateCelebration() {
+                    if (frame >= maxFrames) {
+                        drawGame();
+                        resolve();
+                        return;
+                    }
+                    
+                    drawGame();
+                    
+                    // Draw confetti
+                    for (let i = 0; i < 8; i++) {
+                        const x = Math.random() * canvas.width;
+                        const y = (Math.random() * canvas.height / 2) + (frame * 8);
+                        const color = colors[Math.floor(Math.random() * colors.length)];
+                        const size = 8 + Math.random() * 8;
+                        
+                        ctx.fillStyle = color;
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.rotate(Math.random() * Math.PI * 2);
+                        ctx.fillRect(-size/2, -size/2, size, size);
+                        ctx.restore();
+                    }
+                    
+                    // Draw "כל הכבוד!" text
+                    const scale = frame < 10 ? (frame / 10) : 1;
+                    const bounce = Math.sin(frame * 0.4) * 8;
+                    
+                    ctx.save();
+                    ctx.translate(canvas.width / 2, (canvas.height / 2) + bounce);
+                    ctx.scale(scale, scale);
+                    
+                    // Shadow
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+                    ctx.shadowBlur = 20;
+                    ctx.shadowOffsetX = 5;
+                    ctx.shadowOffsetY = 5;
+                    
+                    // Background box
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                    ctx.fillRect(-220, -60, 440, 120);
+                    
+                    ctx.shadowColor = 'transparent';
+                    
+                    // Border
+                    ctx.strokeStyle = '#667eea';
+                    ctx.lineWidth = 6;
+                    ctx.strokeRect(-220, -60, 440, 120);
+                    
+                    // Text gradient
+                    const gradient = ctx.createLinearGradient(-200, -40, 200, 40);
+                    gradient.addColorStop(0, '#667eea');
+                    gradient.addColorStop(0.5, '#f093fb');
+                    gradient.addColorStop(1, '#f5576c');
+                    
+                    // Main text
+                    ctx.fillStyle = gradient;
+                    ctx.font = 'bold 64px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    // Outline
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 8;
+                    ctx.strokeText('🎉 כל הכבוד! 🎉', 0, 0);
+                    ctx.fillText('🎉 כל הכבוד! 🎉', 0, 0);
+                    
+                    ctx.restore();
+                    
+                    frame++;
+                    setTimeout(() => animateCelebration(), 70);
+                }
+                
+                animateCelebration();
+            });
+        }
+
+        // Show Status
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-message ${type}`;
+            
+            setTimeout(() => {
+                statusDiv.textContent = '';
+                statusDiv.className = 'status-message';
+            }, 3000);
+        }
+
+        // Execute Move
+        function executeMoveCommand(cmd) {
+            return new Promise((resolve) => {
+                const startX = carPosition.x;
+                const startY = carPosition.y;
+                
+                let deltaX = 0, deltaY = 0;
+                
+                if (carDirection === 0) deltaX = cmd.distance;
+                else if (carDirection === 90) deltaY = cmd.distance;
+                else if (carDirection === 180) deltaX = -cmd.distance;
+                else if (carDirection === 270) deltaY = -cmd.distance;
+                
+                const endX = startX + deltaX;
+                const endY = startY + deltaY;
+                const duration = 800;
+                const startTime = Date.now();
+
+                function animate() {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    
+                    const easeProgress = progress < 0.5 
+                        ? 2 * progress * progress 
+                        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+                    carPosition.x = startX + (endX - startX) * easeProgress;
+                    carPosition.y = startY + (endY - startY) * easeProgress;
+                    drawGame();
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        resolve();
+                    }
+                }
+                animate();
+            });
+        }
+
+        // Execute Turn
+        function executeTurnCommand(cmd) {
+            return new Promise((resolve) => {
+                const startDir = carDirection;
+                let endDir;
+                
+                if (cmd.direction === 'right') {
+                    endDir = (startDir + 90) % 360;
+                } else {
+                    endDir = (startDir - 90 + 360) % 360;
+                }
+                
+                const duration = 500;
+                const startTime = Date.now();
+
+                function animate() {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    
+                    const diff = endDir - startDir;
+                    carDirection = startDir + diff * progress;
+                    drawGame();
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        carDirection = endDir;
+                        drawGame();
+                        resolve();
+                    }
+                }
+                animate();
+            });
+        }
+
+        // Run Program
+        async function runProgram() {
+            if (commands.length === 0) {
+                showStatus('אופס! הוסף פקודות קודם 🤔', 'warning');
+                return;
+            }
+
+            if (isRunning) return;
+
+            const level = LEVELS[currentLevel];
+            carPosition = { ...level.startPos };
+            carDirection = level.startDir;
+            drawGame();
+
+            isRunning = true;
+            document.querySelectorAll('.btn').forEach(btn => btn.disabled = true);
+            showStatus('התוכנית רצה... 🏃', 'info');
+
+            for (let i = 0; i < commands.length; i++) {
+                const cmd = commands[i];
+                
+                if (cmd.type === 'if') {
+                    // Execute if statement
+                    const currentColor = getColorUnderCar();
+                    if (currentColor === cmd.color) {
+                        // Execute commands inside if
+                        for (let j = 0; j < cmd.commands.length; j++) {
+                            const innerCmd = cmd.commands[j];
+                            
+                            if (innerCmd.type === 'move') {
+                                await executeMoveCommand(innerCmd);
+                            } else if (innerCmd.type === 'turn') {
+                                await executeTurnCommand(innerCmd);
+                            }
+                            
+                            // Check if car went off road
+                            if (!isCarOnRoad()) {
+                                showStatus('💥 אופס! יצאת מהכביש! המכונית התפוצצה! 💥', 'warning');
+                                await explodeCar();
+                                isRunning = false;
+                                document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+                                
+                                setTimeout(() => {
+                                    carPosition = { ...level.startPos };
+                                    carDirection = level.startDir;
+                                    drawGame();
+                                }, 1000);
+                                return;
+                            }
+                            
+                            // Check win
+                            const distX = Math.abs(carPosition.x - level.targetPos.x);
+                            const distY = Math.abs(carPosition.y - level.targetPos.y);
+                            
+                            if (distX < 30 && distY < 30) {
+                                showStatus('🎉 כל הכבוד! הגעת ליעד! 🎉', 'success');
+                                await celebrate();
+                                
+                                if (currentLevel < Object.keys(LEVELS).length) {
+                                    setTimeout(() => {
+                                        currentLevel++;
+                                        commands = [];
+                                        const newLevel = LEVELS[currentLevel];
+                                        carPosition = { ...newLevel.startPos };
+                                        carDirection = newLevel.startDir;
+                                        
+                                        document.querySelectorAll('.btn-turn').forEach(btn => {
+                                            btn.style.display = newLevel.allowTurns ? 'block' : 'none';
+                                        });
+                                        document.getElementById('btnLoop').style.display = newLevel.allowLoops ? 'block' : 'none';
+                                        document.getElementById('btnIf').style.display = newLevel.allowIf ? 'block' : 'none';
+                                        
+                                        updateCommandsList();
+                                        updateLevelInfo();
+                                        drawGame();
+                                        showStatus(`ברוך הבא לשלב ${currentLevel}! 🎮`, 'info');
+                                    }, 1000);
+                                }
+                                
+                                isRunning = false;
+                                document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+                                return;
+                            }
+                        }
+                    }
+                } else if (cmd.type === 'loop') {
+                    // Execute loop
+                    for (let loop = 0; loop < cmd.count; loop++) {
+                        for (let j = 0; j < cmd.commands.length; j++) {
+                            const innerCmd = cmd.commands[j];
+                            
+                            if (innerCmd.type === 'if') {
+                                // Execute if statement inside loop
+                                const currentColor = getColorUnderCar();
+                                if (currentColor === innerCmd.color) {
+                                    // Execute commands inside if
+                                    for (let k = 0; k < innerCmd.commands.length; k++) {
+                                        const nestedCmd = innerCmd.commands[k];
+                                        
+                                        if (nestedCmd.type === 'move') {
+                                            await executeMoveCommand(nestedCmd);
+                                        } else if (nestedCmd.type === 'turn') {
+                                            await executeTurnCommand(nestedCmd);
+                                        }
+                                        
+                                        // Check if car went off road
+                                        if (!isCarOnRoad()) {
+                                            showStatus('💥 אופס! יצאת מהכביש! המכונית התפוצצה! 💥', 'warning');
+                                            await explodeCar();
+                                            isRunning = false;
+                                            document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+                                            
+                                            setTimeout(() => {
+                                                carPosition = { ...level.startPos };
+                                                carDirection = level.startDir;
+                                                drawGame();
+                                            }, 1000);
+                                            return;
+                                        }
+                                        
+                                        // Check win
+                                        const distX = Math.abs(carPosition.x - level.targetPos.x);
+                                        const distY = Math.abs(carPosition.y - level.targetPos.y);
+                                        
+                                        if (distX < 30 && distY < 30) {
+                                            showStatus('🎉 כל הכבוד! הגעת ליעד! 🎉', 'success');
+                                            await celebrate();
+                                            
+                                            if (currentLevel < Object.keys(LEVELS).length) {
+                                                setTimeout(() => {
+                                                    currentLevel++;
+                                                    commands = [];
+                                                    const newLevel = LEVELS[currentLevel];
+                                                    carPosition = { ...newLevel.startPos };
+                                                    carDirection = newLevel.startDir;
+                                                    
+                                                    document.querySelectorAll('.btn-turn').forEach(btn => {
+                                                        btn.style.display = newLevel.allowTurns ? 'block' : 'none';
+                                                    });
+                                                    document.getElementById('btnLoop').style.display = newLevel.allowLoops ? 'block' : 'none';
+                                                    document.getElementById('btnIf').style.display = newLevel.allowIf ? 'block' : 'none';
+                                                    
+                                                    updateCommandsList();
+                                                    updateLevelInfo();
+                                                    drawGame();
+                                                    showStatus(`ברוך הבא לשלב ${currentLevel}! 🎮`, 'info');
+                                                }, 1000);
+                                            }
+                                            
+                                            isRunning = false;
+                                            document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+                                            return;
+                                        }
+                                    }
+                                }
+                            } else if (innerCmd.type === 'move') {
+                                await executeMoveCommand(innerCmd);
+                            } else if (innerCmd.type === 'turn') {
+                                await executeTurnCommand(innerCmd);
+                            }
+                            
+                            // Check if car went off road
+                            if (!isCarOnRoad()) {
+                                showStatus('💥 אופס! יצאת מהכביש! המכונית התפוצצה! 💥', 'warning');
+                                await explodeCar();
+                                isRunning = false;
+                                document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+                                
+                                setTimeout(() => {
+                                    carPosition = { ...level.startPos };
+                                    carDirection = level.startDir;
+                                    drawGame();
+                                }, 1000);
+                                return;
+                            }
+                            
+                            // Check win
+                            const distX = Math.abs(carPosition.x - level.targetPos.x);
+                            const distY = Math.abs(carPosition.y - level.targetPos.y);
+                            
+                            if (distX < 30 && distY < 30) {
+                                showStatus('🎉 כל הכבוד! הגעת ליעד! 🎉', 'success');
+                                await celebrate();
+                                
+                                if (currentLevel < Object.keys(LEVELS).length) {
+                                    setTimeout(() => {
+                                        currentLevel++;
+                                        commands = [];
+                                        const newLevel = LEVELS[currentLevel];
+                                        carPosition = { ...newLevel.startPos };
+                                        carDirection = newLevel.startDir;
+                                        
+                                        document.querySelectorAll('.btn-turn').forEach(btn => {
+                                            btn.style.display = newLevel.allowTurns ? 'block' : 'none';
+                                        });
+                                        document.getElementById('btnLoop').style.display = newLevel.allowLoops ? 'block' : 'none';
+                                        document.getElementById('btnIf').style.display = newLevel.allowIf ? 'block' : 'none';
+                                        
+                                        updateCommandsList();
+                                        updateLevelInfo();
+                                        drawGame();
+                                        showStatus(`ברוך הבא לשלב ${currentLevel}! 🎮`, 'info');
+                                    }, 1000);
+                                }
+                                
+                                isRunning = false;
+                                document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+                                return;
+                            }
+                        }
+                    }
+                } else {
+                    // Regular command
+                    if (cmd.type === 'move') {
+                        await executeMoveCommand(cmd);
+                    } else if (cmd.type === 'turn') {
+                        await executeTurnCommand(cmd);
+                    }
+                    
+                    // Check if car went off road
+                    if (!isCarOnRoad()) {
+                        showStatus('💥 אופס! יצאת מהכביש! המכונית התפוצצה! 💥', 'warning');
+                        await explodeCar();
+                        isRunning = false;
+                        document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+                        
+                        setTimeout(() => {
+                            carPosition = { ...level.startPos };
+                            carDirection = level.startDir;
+                            drawGame();
+                        }, 1000);
+                        return;
+                    }
+                    
+                    // Check win
+                    const distX = Math.abs(carPosition.x - level.targetPos.x);
+                    const distY = Math.abs(carPosition.y - level.targetPos.y);
+                    
+                    if (distX < 30 && distY < 30) {
+                        showStatus('🎉 כל הכבוד! הגעת ליעד! 🎉', 'success');
+                        await celebrate();
+                        
+                        if (currentLevel < Object.keys(LEVELS).length) {
+                            setTimeout(() => {
+                                currentLevel++;
+                                commands = [];
+                                const newLevel = LEVELS[currentLevel];
+                                carPosition = { ...newLevel.startPos };
+                                carDirection = newLevel.startDir;
+                                
+                                document.querySelectorAll('.btn-turn').forEach(btn => {
+                                    btn.style.display = newLevel.allowTurns ? 'block' : 'none';
+                                });
+                                document.getElementById('btnLoop').style.display = newLevel.allowLoops ? 'block' : 'none';
+                                document.getElementById('btnIf').style.display = newLevel.allowIf ? 'block' : 'none';
+                                
+                                updateCommandsList();
+                                updateLevelInfo();
+                                drawGame();
+                                showStatus(`ברוך הבא לשלב ${currentLevel}! 🎮`, 'info');
+                            }, 1000);
+                        }
+                        
+                        isRunning = false;
+                        document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+                        return;
+                    }
+                }
+            }
+
+            const distX = Math.abs(carPosition.x - level.targetPos.x);
+            const distY = Math.abs(carPosition.y - level.targetPos.y);
+            const totalDist = Math.floor(Math.sqrt(distX * distX + distY * distY));
+            
+            showStatus(`כמעט! נשאר עוד ${totalDist} יחידות ליעד. נסה שוב! 💪`, 'warning');
+
+            isRunning = false;
+            document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+        }
+
+        // Event Listeners
+        document.getElementById('btnMove').addEventListener('click', function() {
+            if (isRunning) return;
+            commands.push({ type: 'move', distance: MOVE_DISTANCE });
+            updateCommandsList();
+            showStatus('פקודה נוספה! ✅', 'info');
+        });
+
+        document.getElementById('btnTurnRight').addEventListener('click', function() {
+            if (isRunning) return;
+            const level = LEVELS[currentLevel];
+            if (!level.allowTurns) {
+                showStatus('בשלב הזה אי אפשר לפנות! רק לנסוע ישר 🚗', 'warning');
+                return;
+            }
+            commands.push({ type: 'turn', direction: 'right' });
+            updateCommandsList();
+            showStatus('פקודת פנייה נוספה! ✅', 'info');
+        });
+
+        document.getElementById('btnTurnLeft').addEventListener('click', function() {
+            if (isRunning) return;
+            const level = LEVELS[currentLevel];
+            if (!level.allowTurns) {
+                showStatus('בשלב הזה אי אפשר לפנות! רק לנסוע ישר 🚗', 'warning');
+                return;
+            }
+            commands.push({ type: 'turn', direction: 'left' });
+            updateCommandsList();
+            showStatus('פקודת פנייה נוספה! ✅', 'info');
+        });
+
+        document.getElementById('btnLoop').addEventListener('click', function() {
+            if (isRunning) return;
+            const level = LEVELS[currentLevel];
+            if (!level.allowLoops) {
+                showStatus('לולאות זמינות רק מהשלב השלישי! 🔁', 'warning');
+                return;
+            }
+            openLoopMenu();
+        });
+
+        document.getElementById('btnIf').addEventListener('click', function() {
+            if (isRunning) return;
+            const level = LEVELS[currentLevel];
+            if (!level.allowIf) {
+                showStatus('תנאים זמינים רק מהשלב הרביעי! 🎨', 'warning');
+                return;
+            }
+            openIfMenu();
+        });
+
+        document.getElementById('btnRun').addEventListener('click', runProgram);
+
+        document.getElementById('btnClear').addEventListener('click', function() {
+            if (isRunning) return;
+            commands = [];
+            updateCommandsList();
+            showStatus('כל הפקודות נמחקו ✨', 'info');
+        });
+
+        document.getElementById('btnReset').addEventListener('click', function() {
+            if (isRunning) return;
+            commands = [];
+            currentLevel = 1;
+            const level = LEVELS[currentLevel];
+            carPosition = { ...level.startPos };
+            carDirection = level.startDir;
+            document.querySelectorAll('.btn-turn').forEach(btn => btn.style.display = 'none');
+            updateCommandsList();
+            updateLevelInfo();
+            drawGame();
+            showStatus('המשחק אופס מחדש! בואו ננסה שוב 🚀', 'info');
+        });
+
+        // Close menus on overlay click
+        document.getElementById('overlay').addEventListener('click', function() {
+            closeInsertMenu();
+            closeLoopMenu();
+            closeIfMenu();
+        });
+
+        // Initialize
+        updateLevelInfo();
+        drawGame();
+    </script>
+</body>
+</html>
+
